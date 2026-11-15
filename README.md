@@ -57,6 +57,9 @@ Base URL: `http://localhost:3001/api/v1`
 | GET | /health | Is the API up and can it reach the database? | 200 (503 when the database is down) |
 | GET | /game-info | Slug, name, group, developer, description, player limits, version | 200 |
 | GET | /results | Finished games, every player, and the top 3. Needs the `X-Hub-Key` header. Optional `?since=` | 200 (401 without the key) |
+| POST | /auth/register | Create a PLAYER account with a school ID, name, email and password | 201 |
+| POST | /auth/login | Exchange a school ID and password for a JWT | 200 (401 for invalid credentials) |
+| GET | /auth/me | Read the currently authenticated account | 200 (401 without a valid JWT) |
 | GET | /question-sets | List the signed-in host's question sets | 200 (HOST or ADMIN) |
 | GET | /question-sets/{id} | Read one question set owned by the host | 200 (HOST or ADMIN) |
 | POST | /question-sets | Create a question set for the signed-in host | 201 (HOST or ADMIN) |

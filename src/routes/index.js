@@ -11,6 +11,7 @@ router.use('/game-info', require('./game-info.routes'));
 // From here on, req.user says who is calling (or null).
 router.use(currentUser);
 
+router.use('/auth', require('./auth.routes'));
 router.use('/results', require('./results.routes'));
 router.use('/question-sets', require('./question-set.routes'));
 router.use('/sessions', require('./session.routes'));

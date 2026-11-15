@@ -1,19 +1,550 @@
 {
   "info": {
-    "name": "Board Wars API - Week 11",
+    "name": "Board Wars API - Week 12",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3001/api/v1" },
-    { "key": "hostSchoolId", "value": "2099-0001" },
-    { "key": "otherHostSchoolId", "value": "2099-0033" },
-    { "key": "playerSchoolId", "value": "2099-0002" },
-    { "key": "secondPlayerSchoolId", "value": "2099-0003" },
-    { "key": "questionSetId", "value": "1" },
-    { "key": "code", "value": "" },
-    { "key": "playerId", "value": "" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001/api/v1"
+    },
+    {
+      "key": "hostSchoolId",
+      "value": "2099-0001"
+    },
+    {
+      "key": "otherHostSchoolId",
+      "value": "2099-0033"
+    },
+    {
+      "key": "playerSchoolId",
+      "value": "2099-0002"
+    },
+    {
+      "key": "secondPlayerSchoolId",
+      "value": "2099-0003"
+    },
+    {
+      "key": "questionSetId",
+      "value": "1"
+    },
+    {
+      "key": "code",
+      "value": ""
+    },
+    {
+      "key": "playerId",
+      "value": ""
+    },
+    {
+      "key": "hostToken",
+      "value": ""
+    },
+    {
+      "key": "playerToken",
+      "value": ""
+    },
+    {
+      "key": "secondPlayerToken",
+      "value": ""
+    },
+    {
+      "key": "registrationSchoolId",
+      "value": "2099-9901"
+    },
+    {
+      "key": "registrationPlayerId",
+      "value": "2099-9902"
+    },
+    {
+      "key": "registrationSecondPlayerId",
+      "value": "2099-9903"
+    }
   ],
   "item": [
+    {
+      "name": "Week 12 - Authentication",
+      "item": [
+        {
+          "name": "Register host account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"{{registrationSchoolId}}\",\"full_name\":\"Postman Host\",\"email\":\"postman.host@boardwars.test\",\"password\":\"Postman-Pass-2026\",\"role\":\"ADMIN\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('host registered', () => pm.response.to.have.status(201));",
+                  "pm.expect(pm.response.json().user.role).to.eql('PLAYER');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login host account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"{{registrationSchoolId}}\",\"password\":\"Postman-Pass-2026\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('host logged in', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('hostToken', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register player account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"{{registrationPlayerId}}\",\"full_name\":\"Postman Player\",\"email\":\"postman.player@boardwars.test\",\"password\":\"Postman-Pass-2026\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('player registered', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login player account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"{{registrationPlayerId}}\",\"password\":\"Postman-Pass-2026\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('player logged in', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('playerToken', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register second player account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"{{registrationSecondPlayerId}}\",\"full_name\":\"Postman Second Player\",\"email\":\"postman.second@boardwars.test\",\"password\":\"Postman-Pass-2026\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('second player registered', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login second player account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"{{registrationSecondPlayerId}}\",\"password\":\"Postman-Pass-2026\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('second player logged in', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('secondPlayerToken', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read host profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('host profile read', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read player profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('player profile read', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong password is refused",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"{{hostSchoolId}}\",\"password\":\"Wrong-Pass-2026\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('wrong password refused', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login validation failure",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"{{hostSchoolId}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('login validation failed', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing token is refused",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('missing token refused', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid token is refused",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer invalid.token.value"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('invalid token refused', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Duplicate school ID is refused",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"{{registrationSchoolId}}\",\"full_name\":\"Duplicate Host\",\"email\":\"duplicate@boardwars.test\",\"password\":\"Postman-Pass-2026\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('duplicate refused', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login seeded host",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"{{hostSchoolId}}\",\"password\":\"Postman-Pass-2026\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('seeded account logged in', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('hostToken', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login seeded player",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"{{playerSchoolId}}\",\"password\":\"Postman-Pass-2026\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('seeded account logged in', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('playerToken', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login seeded second player",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"{{secondPlayerSchoolId}}\",\"password\":\"Postman-Pass-2026\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('seeded account logged in', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('secondPlayerToken', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
     {
       "name": "Module 1 - Question sets",
       "item": [
@@ -21,67 +552,212 @@
           "name": "Create question set",
           "request": {
             "method": "POST",
-            "header": [{ "key": "X-Demo-User", "value": "{{hostSchoolId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\"title\":\"Postman Smoke Set\",\"description\":\"A reusable Week 11 test set\",\"subject\":\"Computer Science\",\"grade_level\":\"College\"}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": "{{baseUrl}}/question-sets"
           },
-          "event": [{
-            "listen": "test",
-            "script": {
-              "exec": [
-                "pm.test('created', () => pm.response.to.have.status(201));",
-                "pm.collectionVariables.set('questionSetId', pm.response.json().question_set_id);"
-              ]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('questionSetId', pm.response.json().question_set_id);"
+                ]
+              }
             }
-          }]
+          ]
         },
         {
           "name": "List question sets",
           "request": {
             "method": "GET",
-            "header": [{ "key": "X-Demo-User", "value": "{{hostSchoolId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
+            ],
             "url": "{{baseUrl}}/question-sets"
           },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('listed', () => pm.response.to.have.status(200));"] } }]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('listed', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Read question set",
           "request": {
             "method": "GET",
-            "header": [{ "key": "X-Demo-User", "value": "{{hostSchoolId}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
+            ],
             "url": "{{baseUrl}}/question-sets/{{questionSetId}}"
           },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('read', () => pm.response.to.have.status(200));"] } }]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('read', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Update question set",
           "request": {
             "method": "PATCH",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "X-Demo-User", "value": "{{hostSchoolId}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\"description\":\"Updated by the Week 11 collection\"}", "options": { "raw": { "language": "json" } } },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"description\":\"Updated by the Week 11 collection\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": "{{baseUrl}}/question-sets/{{questionSetId}}"
           },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('updated', () => pm.response.to.have.status(200));"] } }]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('updated', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Reject invalid question set",
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "X-Demo-User", "value": "{{hostSchoolId}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\"title\":\"x\"}", "options": { "raw": { "language": "json" } } },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"Valid title\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": "{{baseUrl}}/question-sets"
           },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('validation failed', () => pm.response.to.have.status(400));", "pm.expect(pm.response.json().error.message).to.include('description');"] } }]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('validation failed', () => pm.response.to.have.status(400));",
+                  "pm.expect(pm.response.json().error.message).to.include('description');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Player cannot list question sets",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/question-sets"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('player refused', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing question-set fields",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/question-sets",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('missing fields refused', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -93,115 +769,359 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "X-Demo-User", "value": "{{hostSchoolId}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\"question_set_id\":{{questionSetId}}}", "options": { "raw": { "language": "json" } } },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"question_set_id\":{{questionSetId}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": "{{baseUrl}}/sessions"
           },
-          "event": [{
-            "listen": "test",
-            "script": {
-              "exec": [
-                "pm.test('session created', () => pm.response.to.have.status(201));",
-                "pm.collectionVariables.set('code', pm.response.json().join_code);"
-              ]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('session created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('code', pm.response.json().join_code);"
+                ]
+              }
             }
-          }]
+          ]
         },
         {
           "name": "Player joins",
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "X-Demo-User", "value": "{{playerSchoolId}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\"nickname\":\"PostmanPlayer\"}", "options": { "raw": { "language": "json" } } },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nickname\":\"PostmanPlayer\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": "{{baseUrl}}/sessions/{{code}}/players"
           },
-          "event": [{
-            "listen": "test",
-            "script": {
-              "exec": [
-                "pm.test('joined', () => pm.response.to.have.status(201));",
-                "pm.collectionVariables.set('playerId', pm.response.json().player_id);"
-              ]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('joined', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('playerId', pm.response.json().player_id);"
+                ]
+              }
             }
-          }]
+          ]
         },
         {
           "name": "Same player rejoins",
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "X-Demo-User", "value": "{{playerSchoolId}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\"nickname\":\"DifferentName\"}", "options": { "raw": { "language": "json" } } },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nickname\":\"DifferentName\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": "{{baseUrl}}/sessions/{{code}}/players"
           },
-          "event": [{
-            "listen": "test",
-            "script": {
-              "exec": [
-                "pm.test('rejoined', () => pm.response.to.have.status(200));",
-                "pm.expect(pm.response.json().player_id).to.eql(pm.collectionVariables.get('playerId'));"
-              ]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('rejoined', () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().player_id).to.eql(pm.collectionVariables.get('playerId'));"
+                ]
+              }
             }
-          }]
+          ]
         },
         {
           "name": "Read session and players",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/sessions/{{code}}"
+            "url": "{{baseUrl}}/sessions/{{code}}",
+            "header": []
           },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('session read', () => pm.response.to.have.status(200));"] } }]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('session read', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "List players",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/sessions/{{code}}/players"
+            "url": "{{baseUrl}}/sessions/{{code}}/players",
+            "header": []
           },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('players listed', () => pm.response.to.have.status(200));"] } }]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('players listed', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Host activates session",
           "request": {
             "method": "PATCH",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "X-Demo-User", "value": "{{hostSchoolId}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\"status\":\"active\"}", "options": { "raw": { "language": "json" } } },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"active\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": "{{baseUrl}}/sessions/{{code}}"
           },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('activated', () => pm.response.to.have.status(200));"] } }]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('activated', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "New player is refused after start",
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "X-Demo-User", "value": "{{secondPlayerSchoolId}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{secondPlayerToken}}"
+              }
             ],
-            "body": { "mode": "raw", "raw": "{\"nickname\":\"TooLate\"}", "options": { "raw": { "language": "json" } } },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nickname\":\"TooLate\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": "{{baseUrl}}/sessions/{{code}}/players"
           },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('late join refused', () => pm.response.to.have.status(409));"] } }]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('late join refused', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Player cannot host",
           "request": {
             "method": "POST",
-            "header": [{ "key": "X-Demo-User", "value": "{{playerSchoolId}}" }],
-            "body": { "mode": "raw", "raw": "{\"question_set_id\":{{questionSetId}}}", "options": { "raw": { "language": "json" } } },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"question_set_id\":{{questionSetId}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": "{{baseUrl}}/sessions"
           },
-          "event": [{ "listen": "test", "script": { "exec": ["pm.test('player refused', () => pm.response.to.have.status(403));"] } }]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('player refused', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid session code",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/sessions/123"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('invalid code refused', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown session code",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/sessions/999999"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('unknown code refused', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid active status change",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/sessions/{{code}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"active\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('invalid transition refused', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Player cannot change status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/sessions/{{code}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"finished\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('player status change refused', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
         }
       ]
     }
