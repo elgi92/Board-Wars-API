@@ -57,6 +57,16 @@ Base URL: `http://localhost:3001/api/v1`
 | GET | /health | Is the API up and can it reach the database? | 200 (503 when the database is down) |
 | GET | /game-info | Slug, name, group, developer, description, player limits, version | 200 |
 | GET | /results | Finished games, every player, and the top 3. Needs the `X-Hub-Key` header. Optional `?since=` | 200 (401 without the key) |
+| GET | /question-sets | List the signed-in host's question sets | 200 (HOST or ADMIN) |
+| GET | /question-sets/{id} | Read one question set owned by the host | 200 (HOST or ADMIN) |
+| POST | /question-sets | Create a question set for the signed-in host | 201 (HOST or ADMIN) |
+| PATCH | /question-sets/{id} | Update an owned question set | 200 (HOST or ADMIN) |
+| DELETE | /question-sets/{id} | Delete an owned question set | 204 (HOST or ADMIN) |
+| POST | /sessions | Start a waiting game for a question set | 201 (HOST or ADMIN) |
+| GET | /sessions/{code} | Read a game by its six-digit code | 200 (anyone) |
+| PATCH | /sessions/{code} | Change a game from waiting to active or finished | 200 (the game host or ADMIN) |
+| POST | /sessions/{code}/players | Join or rejoin a game | 201 / 200 (any account) |
+| GET | /sessions/{code}/players | List player nicknames and scores | 200 (anyone) |
 
 ## What "completed" means in my game
 
