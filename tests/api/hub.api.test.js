@@ -1,5 +1,8 @@
+const supertest = require('supertest');
 const env = require('../../src/config/env');
-const { request, closeDb } = require('../setup/helpers');
+const { app, closeDb } = require('../setup/helpers');
+
+const request = supertest(app);
 
 describe('Hub Contract and CORS API', () => {
   afterAll(closeDb);
