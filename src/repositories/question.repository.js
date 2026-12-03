@@ -21,11 +21,12 @@ function findAndCountBySet(questionSetId, { type, sort = 'order_index', order = 
   });
 }
 
-function findAllBySet(questionSetId) {
+function findAllBySet(questionSetId, transaction) {
   return Question.findAll({
     where: { question_set_id: questionSetId },
     include: WITH_CHOICES,
     order: [['order_index', 'ASC'], ['question_id', 'ASC']],
+    transaction,
   });
 }
 
