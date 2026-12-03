@@ -1,0 +1,33 @@
+databases:
+  - name: board-wars-db
+    plan: free
+    databaseName: board_wars
+    user: board_wars
+
+services:
+  - type: web
+    name: board-wars-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm run start:render
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: board-wars-db
+          property: connectionString
+      - key: HUB_API_KEY
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 1h
+      - key: CORS_ORIGINS
+        sync: false
+      - key: ADMIN_SCHOOL_ID
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
