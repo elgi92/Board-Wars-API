@@ -17,4 +17,9 @@ async function changeStatus(req, res) {
   res.status(200).json(await service.changeStatus(code, status, req.user));
 }
 
-module.exports = { create, get, changeStatus };
+async function nextRound(req, res) {
+  const { code } = matchedData(req);
+  res.status(200).json(await service.nextRound(code, req.user));
+}
+
+module.exports = { create, get, changeStatus, nextRound };

@@ -1,9 +1,18 @@
-const { body, param } = require('express-validator');
+const { body, param, query } = require('express-validator');
+const { pageRules, sortRules } = require('./list.validator');
 
 const idParam = param('id')
   .isInt({ min: 1 })
   .withMessage('id must be a positive whole number')
   .toInt();
+
+const listRules = [
+  ...pageRules,
+  ...sortRules(['question_set_id', 'title', 'subject', 'grade_level', 'created_at']),
+  query('subject').optional().isString().withMessage('subject must be text').bail().trim().isLength({ min: 1, max: 80 }),
+  query('grade_level').optional().isString().withMessage('grade_level must be text').bail().trim().isLength({ min: 1, max: 40 }),
+  query('search').optional().isString().withMessage('search must be text').bail().trim().isLength({ min: 1, max: 80 }),
+];
 
 const title = () =>
   body('title')
@@ -68,4 +77,4 @@ const updateRules = [
   }),
 ];
 
-module.exports = { idParam, createRules, updateRules };
+module.exports = { idParam, listRules, createRules, updateRules };

@@ -1,4 +1,5 @@
 const { body, param } = require('express-validator');
+const { pageRules, sortRules } = require('./list.validator');
 
 const codeParam = param('code')
   .matches(/^[1-9][0-9]{5}$/)
@@ -32,4 +33,10 @@ const joinRules = [
     .withMessage('nickname must be 2 to 20 characters long'),
 ];
 
-module.exports = { codeParam, createRules, statusRules, joinRules };
+const listPlayersRules = [
+  codeParam,
+  ...pageRules,
+  ...sortRules(['session_player_id', 'nickname', 'correct_answers', 'wrong_answers', 'row_position', 'column_position']),
+];
+
+module.exports = { codeParam, createRules, statusRules, joinRules, listPlayersRules };

@@ -36,4 +36,29 @@ module.exports = {
     code: 'JOIN_CODE_TAKEN',
     message: 'That join code is already in use.',
   },
+  uq_questions_set_order: {
+    status: 409,
+    code: 'QUESTION_ORDER_TAKEN',
+    message: 'A question with that order index already exists in this question set.',
+  },
+  uq_choices_question_index: {
+    status: 409,
+    code: 'CHOICE_INDEX_TAKEN',
+    message: 'A choice with that index already exists on this question.',
+  },
+  uq_session_players_position: {
+    status: 409,
+    code: 'SQUARE_OCCUPIED',
+    message: 'That square is already occupied by another pawn.',
+  },
+  uq_answers_player_round: {
+    status: 409,
+    code: 'ALREADY_ANSWERED',
+    message: 'You have already answered this round.',
+  },
+  fk_answers_choice_question: {
+    status: 409,
+    code: 'QUESTION_IN_USE',
+    message: 'This question or choice already has recorded answers.',
+  },
 };

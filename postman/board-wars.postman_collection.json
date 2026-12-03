@@ -1,0 +1,1680 @@
+{
+  "info": {
+    "name": "Board Wars API - Week 13",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3001/api/v1" },
+    { "key": "hubKey", "value": "dev-hub-key" },
+    { "key": "serverOrigin", "value": "http://localhost:3001" },
+    { "key": "hostSchoolId", "value": "2099-0001" },
+    { "key": "otherHostSchoolId", "value": "2099-0033" },
+    { "key": "playerSchoolId", "value": "2099-0002" },
+    { "key": "secondPlayerSchoolId", "value": "2099-0003" },
+    { "key": "questionSetId", "value": "1" },
+    { "key": "questionId", "value": "" },
+    { "key": "tfQuestionId", "value": "" },
+    { "key": "coverUrl", "value": "" },
+    { "key": "code", "value": "" },
+    { "key": "playCode", "value": "" },
+    { "key": "playerId", "value": "" },
+    { "key": "correctChoiceId", "value": "" },
+    { "key": "wrongChoiceId", "value": "" },
+    { "key": "playLoopCount", "value": "0" },
+    { "key": "hostToken", "value": "" },
+    { "key": "playerToken", "value": "" },
+    { "key": "secondPlayerToken", "value": "" },
+    { "key": "registrationSchoolId", "value": "2099-9901" },
+    { "key": "registrationPlayerId", "value": "2099-9902" },
+    { "key": "registrationSecondPlayerId", "value": "2099-9903" }
+  ],
+  "item": [
+    {
+      "name": "Week 12 - Authentication",
+      "item": [
+        {
+          "name": "Register host account",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"{{registrationSchoolId}}\",\"full_name\":\"Postman Host\",\"email\":\"postman.host@boardwars.test\",\"password\":\"Postman-Pass-2026\",\"role\":\"ADMIN\"}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('host registered', () => pm.response.to.have.status(201));",
+                  "pm.expect(pm.response.json().user.role).to.eql('PLAYER');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login host account",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"{{registrationSchoolId}}\",\"password\":\"Postman-Pass-2026\"}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('host logged in', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('hostToken', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register player account",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"{{registrationPlayerId}}\",\"full_name\":\"Postman Player\",\"email\":\"postman.player@boardwars.test\",\"password\":\"Postman-Pass-2026\"}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('player registered', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login player account",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"{{registrationPlayerId}}\",\"password\":\"Postman-Pass-2026\"}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('player logged in', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('playerToken', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register second player account",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"{{registrationSecondPlayerId}}\",\"full_name\":\"Postman Second Player\",\"email\":\"postman.second@boardwars.test\",\"password\":\"Postman-Pass-2026\"}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('second player registered', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login second player account",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"{{registrationSecondPlayerId}}\",\"password\":\"Postman-Pass-2026\"}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('second player logged in', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('secondPlayerToken', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read host profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{hostToken}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('host profile read', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read player profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{playerToken}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('player profile read', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong password is refused",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"{{hostSchoolId}}\",\"password\":\"Wrong-Pass-2026\"}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('wrong password refused', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login validation failure",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"{{hostSchoolId}}\"}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('login validation failed', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing token is refused",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('missing token refused', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid token is refused",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer invalid.token.value" }],
+            "url": "{{baseUrl}}/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('invalid token refused', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Duplicate school ID is refused",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"{{registrationSchoolId}}\",\"full_name\":\"Duplicate Host\",\"email\":\"duplicate@boardwars.test\",\"password\":\"Postman-Pass-2026\"}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('duplicate refused', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login seeded host",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"{{hostSchoolId}}\",\"password\":\"Postman-Pass-2026\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('seeded account logged in', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('hostToken', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login seeded player",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"{{playerSchoolId}}\",\"password\":\"Postman-Pass-2026\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('seeded account logged in', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('playerToken', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login seeded second player",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\":\"{{secondPlayerSchoolId}}\",\"password\":\"Postman-Pass-2026\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('seeded account logged in', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('secondPlayerToken', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Module 1 - Question sets, pagination and uploads",
+      "item": [
+        {
+          "name": "Create question set",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{hostToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"Postman Smoke Set\",\"description\":\"A reusable Week 13 test set\",\"subject\":\"Computer Science\",\"grade_level\":\"College\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/question-sets"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('questionSetId', pm.response.json().question_set_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List question sets paginated",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{hostToken}}" }],
+            "url": "{{baseUrl}}/question-sets?page=1&limit=5&sort=title&order=asc&subject=Computer%20Science"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('listed with pagination envelope', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.data).to.be.an('array');",
+                  "pm.expect(body.meta.page).to.eql(1);",
+                  "pm.expect(body.meta.limit).to.eql(5);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid sort field on question sets",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{hostToken}}" }],
+            "url": "{{baseUrl}}/question-sets?sort=password_hash"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('unsafe sort field rejected', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read question set",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{hostToken}}" }],
+            "url": "{{baseUrl}}/question-sets/{{questionSetId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('read', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update question set",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{hostToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"description\":\"Updated by the Week 13 collection\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/question-sets/{{questionSetId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('updated', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid question set",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{hostToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"Valid title\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/question-sets"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('validation failed', () => pm.response.to.have.status(400));",
+                  "pm.expect(pm.response.json().error.message).to.include('description');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Player cannot list question sets",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{playerToken}}" }],
+            "url": "{{baseUrl}}/question-sets"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('player refused', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing question-set fields",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{hostToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/question-sets",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('missing fields refused', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Upload PNG cover image",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{hostToken}}" }],
+            "url": "{{baseUrl}}/question-sets/{{questionSetId}}/cover",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "cover",
+                  "type": "file",
+                  "src": "postman/fixtures/sample-cover.png"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('cover uploaded', () => pm.response.to.have.status(200));",
+                  "const coverUrl = pm.response.json().cover_url;",
+                  "pm.expect(coverUrl).to.match(/^\\/uploads\\/covers\\//);",
+                  "pm.collectionVariables.set('coverUrl', coverUrl);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Fetch uploaded cover image",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{serverOrigin}}{{coverUrl}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const base = pm.variables.get('baseUrl') || 'http://localhost:3001/api/v1';",
+                  "pm.collectionVariables.set('serverOrigin', base.replace(/\\/api\\/v1\\/?$/, ''));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('uploaded cover served statically', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject text file cover upload",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{hostToken}}" }],
+            "url": "{{baseUrl}}/question-sets/{{questionSetId}}/cover",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "cover",
+                  "type": "file",
+                  "src": "postman/fixtures/not-an-image.txt",
+                  "contentType": "text/plain"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('non-image refused', () => pm.response.to.have.status(400));",
+                  "pm.expect(pm.response.json().error.code).to.eql('INVALID_FILE_TYPE');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject missing cover file",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{hostToken}}" }],
+            "url": "{{baseUrl}}/question-sets/{{questionSetId}}/cover",
+            "body": {
+              "mode": "formdata",
+              "formdata": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('missing file refused', () => pm.response.to.have.status(400));",
+                  "pm.expect(pm.response.json().error.code).to.eql('COVER_REQUIRED');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Player cannot upload cover",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{playerToken}}" }],
+            "url": "{{baseUrl}}/question-sets/{{questionSetId}}/cover",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "cover",
+                  "type": "file",
+                  "src": "postman/fixtures/sample-cover.png"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('player upload refused', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create multiple-choice question",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{hostToken}}" }
+            ],
+            "url": "{{baseUrl}}/question-sets/{{questionSetId}}/questions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"text\":\"Which HTTP status code confirms creation?\",\"type\":\"multiple_choice\",\"choices\":[\"201\",\"200\",\"400\",\"404\"],\"correct_index\":0,\"time_limit_sec\":30,\"order_index\":1}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('mc question created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('questionId', pm.response.json().question_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create true-false question",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{hostToken}}" }
+            ],
+            "url": "{{baseUrl}}/question-sets/{{questionSetId}}/questions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"text\":\"Two Board Wars pawns can occupy the same tile.\",\"type\":\"true_false\",\"choices\":[\"True\",\"False\"],\"correct_index\":1,\"order_index\":2}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('tf question created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('tfQuestionId', pm.response.json().question_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject duplicate question order index",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{hostToken}}" }
+            ],
+            "url": "{{baseUrl}}/question-sets/{{questionSetId}}/questions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"text\":\"Duplicate order test\",\"type\":\"true_false\",\"choices\":[\"True\",\"False\"],\"correct_index\":0,\"order_index\":1}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('duplicate order index rejected', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid correct_index",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{hostToken}}" }
+            ],
+            "url": "{{baseUrl}}/question-sets/{{questionSetId}}/questions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"text\":\"Invalid answer index\",\"type\":\"true_false\",\"choices\":[\"True\",\"False\"],\"correct_index\":5,\"order_index\":3}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('out of range correct_index rejected', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List questions paginated",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{hostToken}}" }],
+            "url": "{{baseUrl}}/question-sets/{{questionSetId}}/questions?page=1&limit=10&sort=order_index&order=asc"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('questions listed', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.data.length).to.eql(2);",
+                  "pm.expect(body.meta.total).to.eql(2);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update question",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{hostToken}}" }
+            ],
+            "url": "{{baseUrl}}/question-sets/{{questionSetId}}/questions/{{questionId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"time_limit_sec\":45}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('question updated', () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().time_limit_sec).to.eql(45);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete question",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{hostToken}}" }],
+            "url": "{{baseUrl}}/question-sets/{{questionSetId}}/questions/{{tfQuestionId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('question deleted', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Module 2 - Sessions and players",
+      "item": [
+        {
+          "name": "Host starts a session",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{hostToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"question_set_id\":{{questionSetId}}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/sessions"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('session created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('code', pm.response.json().join_code);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Player joins",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{playerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nickname\":\"PostmanPlayer\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/sessions/{{code}}/players"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('joined', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('playerId', pm.response.json().player_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Same player rejoins",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{playerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nickname\":\"DifferentName\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/sessions/{{code}}/players"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('rejoined', () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().player_id).to.eql(pm.collectionVariables.get('playerId'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read session and players",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/sessions/{{code}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('session read', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List players",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/sessions/{{code}}/players?page=1&limit=10&sort=nickname&order=asc",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('players listed with meta', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.data).to.be.an('array');",
+                  "pm.expect(body.meta.total).to.eql(1);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Host activates session",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{hostToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"active\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/sessions/{{code}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('activated', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "New player is refused after start",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{secondPlayerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nickname\":\"TooLate\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/sessions/{{code}}/players"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('late join refused', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Player cannot host",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{playerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"question_set_id\":{{questionSetId}}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/sessions"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('player refused', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid session code",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/sessions/123"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('invalid code refused', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown session code",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/sessions/999999"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('unknown code refused', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid active status change",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{hostToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/sessions/{{code}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"active\"}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('invalid transition refused', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Player cannot change status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{playerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/sessions/{{code}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"finished\"}",
+              "options": { "raw": { "language": "json" } }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('player status change refused', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Module 3 - Gameplay and completion",
+      "item": [
+        {
+          "name": "Host starts gameplay session",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{hostToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"question_set_id\":1}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/sessions"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('gameplay session created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('playCode', pm.response.json().join_code);",
+                  "pm.collectionVariables.set('playLoopCount', '0');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Player 1 joins gameplay",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{playerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nickname\":\"WinnerPawn\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/sessions/{{playCode}}/players"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('player 1 joined', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Player 2 joins gameplay",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{secondPlayerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nickname\":\"RunnerPawn\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/sessions/{{playCode}}/players"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('player 2 joined', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Host activates gameplay session",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{hostToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"active\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/sessions/{{playCode}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('gameplay session active', () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().current_question_id).to.be.a('number');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Move rejected before answering",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{playerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"direction\":\"up\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/sessions/{{playCode}}/moves"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('move without answer refused', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read Round 1 question",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{playerToken}}" }],
+            "url": "{{baseUrl}}/sessions/{{playCode}}/current-question"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('round 1 question read', () => pm.response.to.have.status(200));",
+                  "const q = pm.response.json().question;",
+                  "pm.expect(q.correct_index).to.eql(undefined);",
+                  "pm.collectionVariables.set('correctChoiceId', q.choices[0].choice_id);",
+                  "pm.collectionVariables.set('wrongChoiceId', q.choices[1].choice_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Player 2 submits wrong answer",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{secondPlayerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"choice_id\":{{wrongChoiceId}}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/sessions/{{playCode}}/answers"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('wrong answer recorded', () => pm.response.to.have.status(201));",
+                  "pm.expect(pm.response.json().is_correct).to.eql(false);",
+                  "pm.expect(pm.response.json().movement_available).to.eql(false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Player 1 submits correct answer",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{playerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"choice_id\":{{correctChoiceId}}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/sessions/{{playCode}}/answers"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('correct answer unlocked move', () => pm.response.to.have.status(201));",
+                  "pm.expect(pm.response.json().is_correct).to.eql(true);",
+                  "pm.expect(pm.response.json().movement_available).to.eql(true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Duplicate round answer is refused",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{playerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"choice_id\":{{correctChoiceId}}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/sessions/{{playCode}}/answers"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('duplicate round answer refused', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Move out of bounds is refused",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{playerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"direction\":\"down\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/sessions/{{playCode}}/moves"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('out of bounds refused', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Move onto occupied square is refused",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{playerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"direction\":\"right\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/sessions/{{playCode}}/moves"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('occupied square blocked move', () => pm.response.to.have.status(409));",
+                  "pm.expect(pm.response.json().error.code).to.eql('SQUARE_OCCUPIED');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Player 1 moves first tile up",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{playerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"direction\":\"up\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/sessions/{{playCode}}/moves"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('first move succeeded', () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().row_position).to.eql(14);",
+                  "pm.expect(pm.response.json().finished).to.eql(false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Host advances to next round",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{hostToken}}" }],
+            "url": "{{baseUrl}}/sessions/{{playCode}}/next-round"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('round advanced', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read active round question",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{playerToken}}" }],
+            "url": "{{baseUrl}}/sessions/{{playCode}}/current-question"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('active question read', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('correctChoiceId', pm.response.json().question.choices[0].choice_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Player 1 answers active round",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{playerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"choice_id\":{{correctChoiceId}}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/sessions/{{playCode}}/answers"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('active round answered', () => pm.response.to.have.status(201));",
+                  "pm.expect(pm.response.json().is_correct).to.eql(true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Player 1 moves toward opposite edge",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{playerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"direction\":\"up\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/sessions/{{playCode}}/moves"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('pawn advanced', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "const count = Number(pm.collectionVariables.get('playLoopCount') || 0) + 1;",
+                  "pm.collectionVariables.set('playLoopCount', String(count));",
+                  "if (!body.finished && count < 14) {",
+                  "  postman.setNextRequest('Host advances to next round');",
+                  "} else {",
+                  "  pm.test('player reached row 1', () => {",
+                  "    pm.expect(body.finished).to.eql(true);",
+                  "    pm.expect(body.row_position).to.eql(1);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Finished player cannot move again",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{playerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"direction\":\"down\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/sessions/{{playCode}}/moves"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('finished player cannot move', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Host closes completed gameplay session",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{hostToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"finished\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/sessions/{{playCode}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('session closed', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hub verifies completed player in results",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-Hub-Key", "value": "{{hubKey}}" }],
+            "url": "{{baseUrl}}/results"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('results returned', () => pm.response.to.have.status(200));",
+                  "const playCode = pm.collectionVariables.get('playCode');",
+                  "const match = (pm.response.json().results || []).find((g) => g.session_code === playCode);",
+                  "pm.expect(match).to.be.an('object');",
+                  "pm.expect(match.players.some((p) => p.nickname === 'WinnerPawn' && p.completed === true)).to.eql(true);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
