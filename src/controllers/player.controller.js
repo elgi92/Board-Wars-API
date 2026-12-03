@@ -15,9 +15,9 @@ async function join(req, res) {
 }
 
 async function list(req, res) {
-  const { code } = matchedData(req);
+  const { code, ...query } = matchedData(req);
   const session = await sessionService.findOrFail(code);
-  res.status(200).json(await service.list(session.session_id));
+  res.status(200).json(await service.list(session.session_id, query));
 }
 
 module.exports = { join, list };
