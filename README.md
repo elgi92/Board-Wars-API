@@ -3,7 +3,7 @@
 Backend API for **Board Wars**, a tournament game for the SorSU Bulan Campus library.
 CS 313 Software Engineering 1, A.Y. 2026-2027.
 
-- Developer: Luigi Miguel T. Gapsi (elgi92), BSCS [3-2]
+- Developer: Luigi Miguel T. Gaspi (elgi92), BSCS [3-2]
 - Group and game concept: [Group 11 - Board Wars]
 
 This is my own build of my group's game concept. Every commit in this repository was made by me, with Git, on my own computer or in my own Codespace.
@@ -60,16 +60,26 @@ Base URL: `http://localhost:3001/api/v1`
 | POST | /auth/register | Create a PLAYER account with a school ID, name, email and password | 201 |
 | POST | /auth/login | Exchange a school ID and password for a JWT | 200 (401 for invalid credentials) |
 | GET | /auth/me | Read the currently authenticated account | 200 (401 without a valid JWT) |
-| GET | /question-sets | List the signed-in host's question sets | 200 (HOST or ADMIN) |
+| GET | /question-sets | List the signed-in host's question sets (paginated, filterable, sortable) | 200 (HOST or ADMIN) |
 | GET | /question-sets/{id} | Read one question set owned by the host | 200 (HOST or ADMIN) |
 | POST | /question-sets | Create a question set for the signed-in host | 201 (HOST or ADMIN) |
 | PATCH | /question-sets/{id} | Update an owned question set | 200 (HOST or ADMIN) |
+| POST | /question-sets/{id}/cover | Upload a PNG or JPEG cover image (max 1 MB) | 200 (HOST or ADMIN) |
 | DELETE | /question-sets/{id} | Delete an owned question set | 204 (HOST or ADMIN) |
+| GET | /question-sets/{id}/questions | List questions and choices in an owned set (paginated) | 200 (HOST or ADMIN) |
+| GET | /question-sets/{id}/questions/{questionId} | Read one question in an owned set | 200 (HOST or ADMIN) |
+| POST | /question-sets/{id}/questions | Add a question and choices to an owned set | 201 (HOST or ADMIN) |
+| PATCH | /question-sets/{id}/questions/{questionId} | Update a question and its choices | 200 (HOST or ADMIN) |
+| DELETE | /question-sets/{id}/questions/{questionId} | Delete a question | 204 (HOST or ADMIN) |
 | POST | /sessions | Start a waiting game for a question set | 201 (HOST or ADMIN) |
 | GET | /sessions/{code} | Read a game by its six-digit code | 200 (anyone) |
 | PATCH | /sessions/{code} | Change a game from waiting to active or finished | 200 (the game host or ADMIN) |
+| POST | /sessions/{code}/next-round | Advance an active game to the next round and question | 200 (the game host or ADMIN) |
+| GET | /sessions/{code}/current-question | Read the active round question without the answer key | 200 (any account) |
+| POST | /sessions/{code}/answers | Submit an answer choice for the active round | 201 (seated player) |
+| POST | /sessions/{code}/moves | Move pawn one tile (`up`, `down`, `left`, `right`) after a correct answer | 200 (seated player) |
 | POST | /sessions/{code}/players | Join or rejoin a game | 201 / 200 (any account) |
-| GET | /sessions/{code}/players | List player nicknames and scores | 200 (anyone) |
+| GET | /sessions/{code}/players | List player nicknames, board coordinates, and scores (paginated) | 200 (anyone) |
 
 ## What "completed" means in my game
 
