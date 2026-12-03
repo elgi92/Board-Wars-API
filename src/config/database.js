@@ -14,6 +14,7 @@ const settings = {
   // so running "db:seed:all" twice does not insert the data twice.
   seederStorage: 'sequelize',
   pool: { max: 10, min: 0, idle: 10000 },
+  ...(env.db.ssl ? { dialectOptions: { ssl: { require: true, rejectUnauthorized: false } } } : {}),
 };
 
 module.exports = {
