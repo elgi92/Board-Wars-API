@@ -6,6 +6,8 @@ CS 313 Software Engineering 1, A.Y. 2026-2027.
 - Developer: Luigi Miguel T. Gaspi (elgi92), BSCS [3-2]
 - Group and game concept: [Group 11 - Board Wars]
 
+Live API: https://board-wars-api.onrender.com/api/v1
+
 This is my own build of my group's game concept. Every commit in this repository was made by me, with Git, on my own computer or in my own Codespace.
 
 ## Tech stack
@@ -51,7 +53,7 @@ npm run dev
 | JWT_EXPIRES_IN | 1h | Lifetime of issued login JWTs. |
 | CORS_ORIGINS | http://localhost:5173 | Comma-separated allowed browser origins for CORS. |
 
-## Endpoints (Hub Contract v1.2)
+## Endpoints (Hub Contract v1.3)
 
 Base URL: `http://localhost:3001/api/v1`
 
@@ -59,6 +61,8 @@ Base URL: `http://localhost:3001/api/v1`
 |---|---|---|---|
 | GET | /health | Is the API up and can it reach the database? | 200 (503 when the database is down) |
 | GET | /game-info | Slug, name, group, developer, description, player limits, version | 200 |
+| GET | /openapi.json | Machine-readable OpenAPI 3 specification | 200 |
+| GET | /docs/ | Interactive Swagger UI documentation | 200 |
 | GET | /results | Finished games, every player, and the top 3. Needs the `X-Hub-Key` header. Optional `?since=` | 200 (401 without the key) |
 | POST | /auth/register | Create a PLAYER account with a school ID, name, email and password | 201 |
 | POST | /auth/login | Exchange a school ID and password for a JWT | 200 (401 for invalid credentials) |
