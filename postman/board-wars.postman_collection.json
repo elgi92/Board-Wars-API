@@ -17,6 +17,11 @@
     { "key": "coverUrl", "value": "" },
     { "key": "code", "value": "" },
     { "key": "playCode", "value": "" },
+    { "key": "playP1Team", "value": "" },
+    { "key": "playForwardDir", "value": "" },
+    { "key": "playOobDir", "value": "" },
+    { "key": "playGoalRow", "value": "" },
+    { "key": "playNextRow", "value": "" },
     { "key": "playerId", "value": "" },
     { "key": "correctChoiceId", "value": "" },
     { "key": "wrongChoiceId", "value": "" },
@@ -1229,7 +1234,17 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('player 1 joined', () => pm.response.to.have.status(201));"
+                  "pm.test('player 1 joined', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.expect(['RED', 'BLUE']).to.include(body.team_color);",
+                  "pm.expect(body.column_position).to.eql(1);",
+                  "const isRed = body.team_color === 'RED';",
+                  "pm.expect(body.row_position).to.eql(isRed ? 15 : 1);",
+                  "pm.collectionVariables.set('playP1Team', body.team_color);",
+                  "pm.collectionVariables.set('playForwardDir', isRed ? 'up' : 'down');",
+                  "pm.collectionVariables.set('playOobDir', isRed ? 'down' : 'up');",
+                  "pm.collectionVariables.set('playGoalRow', isRed ? '1' : '15');",
+                  "pm.collectionVariables.set('playNextRow', isRed ? '14' : '2');"
                 ]
               }
             }
@@ -1255,7 +1270,37 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('player 2 joined', () => pm.response.to.have.status(201));"
+                  "pm.test('player 2 joined opposite team', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.team_color).to.not.eql(pm.collectionVariables.get('playP1Team'));",
+                  "pm.expect(body.column_position).to.eql(1);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Player 3 joins gameplay",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{hostToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nickname\":\"BlockerPawn\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/sessions/{{playCode}}/players"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('player 3 joined column 2', () => pm.response.to.have.status(201));",
+                  "pm.expect(pm.response.json().column_position).to.eql(2);"
                 ]
               }
             }
@@ -1298,7 +1343,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"direction\":\"up\"}",
+              "raw": "{\"direction\":\"{{playForwardDir}}\"}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/sessions/{{playCode}}/moves"
@@ -1331,6 +1376,34 @@
                   "pm.expect(q.correct_index).to.eql(undefined);",
                   "pm.collectionVariables.set('correctChoiceId', q.choices[0].choice_id);",
                   "pm.collectionVariables.set('wrongChoiceId', q.choices[1].choice_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Player 3 submits correct answer",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{hostToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"choice_id\":{{correctChoiceId}}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/sessions/{{playCode}}/answers"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('player 3 correct answer unlocked move', () => pm.response.to.have.status(201));",
+                  "pm.expect(pm.response.json().is_correct).to.eql(true);",
+                  "pm.expect(pm.response.json().movement_available).to.eql(true);"
                 ]
               }
             }
@@ -1428,7 +1501,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"direction\":\"down\"}",
+              "raw": "{\"direction\":\"{{playOobDir}}\"}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/sessions/{{playCode}}/moves"
@@ -1450,11 +1523,11 @@
             "method": "POST",
             "header": [
               { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{playerToken}}" }
+              { "key": "Authorization", "value": "Bearer {{hostToken}}" }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"direction\":\"right\"}",
+              "raw": "{\"direction\":\"left\"}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/sessions/{{playCode}}/moves"
@@ -1472,7 +1545,7 @@
           ]
         },
         {
-          "name": "Player 1 moves first tile up",
+          "name": "Player 1 moves first tile forward",
           "request": {
             "method": "POST",
             "header": [
@@ -1481,7 +1554,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"direction\":\"up\"}",
+              "raw": "{\"direction\":\"{{playForwardDir}}\"}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/sessions/{{playCode}}/moves"
@@ -1492,8 +1565,290 @@
               "script": {
                 "exec": [
                   "pm.test('first move succeeded', () => pm.response.to.have.status(200));",
-                  "pm.expect(pm.response.json().row_position).to.eql(14);",
+                  "pm.expect(pm.response.json().row_position).to.eql(Number(pm.collectionVariables.get('playNextRow')));",
                   "pm.expect(pm.response.json().finished).to.eql(false);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Host advances to Round 2",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{hostToken}}" }],
+            "url": "{{baseUrl}}/sessions/{{playCode}}/next-round"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('round 2 started', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read Round 2 question",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{playerToken}}" }],
+            "url": "{{baseUrl}}/sessions/{{playCode}}/current-question"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('round 2 question read', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('correctChoiceId', pm.response.json().question.choices[0].choice_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Player 1 answers Round 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{playerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"choice_id\":{{correctChoiceId}}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/sessions/{{playCode}}/answers"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('player 1 answered round 2', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Player 1 moves Round 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{playerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"direction\":\"{{playForwardDir}}\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/sessions/{{playCode}}/moves"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('player 1 moved round 2', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Player 2 answers Round 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{secondPlayerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"choice_id\":{{correctChoiceId}}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/sessions/{{playCode}}/answers"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('player 2 answered round 2', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Player 2 moves off starting square",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{secondPlayerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"direction\":\"{{playOobDir}}\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/sessions/{{playCode}}/moves"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('player 2 stepped off baseline', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Host advances to Round 3",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{hostToken}}" }],
+            "url": "{{baseUrl}}/sessions/{{playCode}}/next-round"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('round 3 started', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read Round 3 question",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{playerToken}}" }],
+            "url": "{{baseUrl}}/sessions/{{playCode}}/current-question"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('round 3 question read', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('correctChoiceId', pm.response.json().question.choices[0].choice_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Player 1 answers Round 3",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{playerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"choice_id\":{{correctChoiceId}}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/sessions/{{playCode}}/answers"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('player 1 answered round 3', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Player 1 moves Round 3",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{playerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"direction\":\"{{playForwardDir}}\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/sessions/{{playCode}}/moves"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('player 1 moved round 3', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Player 2 answers Round 3",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{secondPlayerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"choice_id\":{{correctChoiceId}}}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/sessions/{{playCode}}/answers"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('player 2 answered round 3', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Player 2 steps out of column 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{secondPlayerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"direction\":\"right\"}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/sessions/{{playCode}}/moves"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('player 2 moved off column 1', () => pm.response.to.have.status(200));"
                 ]
               }
             }
@@ -1573,7 +1928,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"direction\":\"up\"}",
+              "raw": "{\"direction\":\"{{playForwardDir}}\"}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/sessions/{{playCode}}/moves"
@@ -1590,9 +1945,9 @@
                   "if (!body.finished && count < 14) {",
                   "  postman.setNextRequest('Host advances to next round');",
                   "} else {",
-                  "  pm.test('player reached row 1', () => {",
+                  "  pm.test('player reached opposite edge', () => {",
                   "    pm.expect(body.finished).to.eql(true);",
-                  "    pm.expect(body.row_position).to.eql(1);",
+                  "    pm.expect(body.row_position).to.eql(Number(pm.collectionVariables.get('playGoalRow')));",
                   "  });",
                   "}"
                 ]
@@ -1610,7 +1965,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"direction\":\"down\"}",
+              "raw": "{\"direction\":\"{{playOobDir}}\"}",
               "options": { "raw": { "language": "json" } }
             },
             "url": "{{baseUrl}}/sessions/{{playCode}}/moves"
