@@ -8,6 +8,9 @@ async function join(req, res) {
   res.status(created ? 201 : 200).json({
     player_id: player.session_player_id,
     nickname: player.nickname,
+    team_color: player.team_color,
+    row_position: player.row_position,
+    column_position: player.column_position,
     score: player.correct_answers,
     rejoined: !created,
     session: { code: session.join_code, status: session.status, current_round: session.current_round },

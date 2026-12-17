@@ -49,6 +49,13 @@ function countUnfinishedByTeam(sessionId, teamColor, transaction) {
   });
 }
 
+function countBySessionAndTeam(sessionId, teamColor, transaction) {
+  return SessionPlayer.count({
+    where: { session_id: sessionId, team_color: teamColor },
+    transaction,
+  });
+}
+
 function create(data, transaction) {
   return SessionPlayer.create(data, { transaction });
 }
@@ -63,6 +70,7 @@ module.exports = {
   findAndCountBySession,
   findByPosition,
   countUnfinishedByTeam,
+  countBySessionAndTeam,
   create,
   update,
 };

@@ -6,6 +6,15 @@ const { toOffset, envelope } = require('../utils/paginate');
 const { conflict, notFound } = require('../errors/app-error');
 
 const MAX_PLAYERS = 30;
+const MAX_PER_TEAM = 15;
+
+function chooseBalancedTeam(redCount, blueCount) {
+  if (redCount >= MAX_PER_TEAM) return 'BLUE';
+  if (blueCount >= MAX_PER_TEAM) return 'RED';
+  if (redCount < blueCount) return 'RED';
+  if (blueCount < redCount) return 'BLUE';
+  return Math.random() < 0.5 ? 'RED' : 'BLUE';
+}
 
 async function join(code, nickname, user) {
   return sequelize.transaction(async (transaction) => {
@@ -41,13 +50,18 @@ async function join(code, nickname, user) {
       joined_at: new Date(),
     }, transaction);
 
+    const redCount = await playerRepository.countBySessionAndTeam(session.session_id, 'RED', transaction);
+    const blueCount = await playerRepository.countBySessionAndTeam(session.session_id, 'BLUE', transaction);
+    const teamColor = chooseBalancedTeam(redCount, blueCount);
+    const teamIndex = (teamColor === 'RED' ? redCount : blueCount) + 1;
+
     const player = await playerRepository.create({
       seat_id: seat.seat_id,
       session_id: session.session_id,
       nickname,
-      team_color: seatNumber <= 15 ? 'RED' : 'BLUE',
-      row_position: seatNumber <= 15 ? 15 : 1,
-      column_position: seatNumber <= 15 ? seatNumber : seatNumber - 15,
+      team_color: teamColor,
+      row_position: teamColor === 'RED' ? 15 : 1,
+      column_position: teamIndex,
     }, transaction);
 
     return { session, player, created: true };
@@ -65,4 +79,4 @@ async function list(sessionId, query = {}) {
   return envelope(rows, count, { page, limit });
 }
 
-module.exports = { join, list };
+module.exports = { join, list, chooseBalancedTeam };
