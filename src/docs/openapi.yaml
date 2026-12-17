@@ -1033,9 +1033,9 @@ paths:
                   example: RedPawn01
       responses:
         "200":
-          description: Rejoined existing seat
+          description: Rejoined existing seat (includes team_color, row_position, column_position)
         "201":
-          description: Joined new seat on RED or BLUE team
+          description: Joined new seat balanced randomly between RED and BLUE teams (includes team_color, row_position, column_position)
         "400":
           $ref: "#/components/responses/BadRequest"
         "401":

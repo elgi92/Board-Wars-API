@@ -6,7 +6,7 @@ How each kind of user works with the API. Base URL: `https://board-wars-api.onre
 
 1. **Create an account**: Send `POST /auth/register` with `school_id` (`YYYY-NNNN`), `full_name`, `email`, and `password` (`8–72` characters). Any `role` in the body is ignored; new accounts are always created as `PLAYER`.
 2. **Log in and keep the token**: Send `POST /auth/login` with `school_id` and `password`. Store the returned JWT `token` and send `Authorization: Bearer <token>` on authenticated requests (`GET /auth/me` returns your current profile).
-3. **Join or rejoin a game**: Send `POST /sessions/{code}/players` with `{ "nickname": "..." }` (`2–20` characters) while the session is `waiting`. Seat `1–15` starts on team `RED` (row `15`) and seat `16–30` starts on team `BLUE` (row `1`). Calling the same endpoint again with the same account returns `200` with `rejoined: true` and your existing seat.
+3. **Join or rejoin a game**: Send `POST /sessions/{code}/players` with `{ "nickname": "..." }` (`2–20` characters) while the session is `waiting`. Players are assigned randomly while keeping `RED` (starting row `15`) and `BLUE` (starting row `1`) balanced up to 15 per team. Calling the same endpoint again with the same account returns `200` with `rejoined: true` and your existing seat.
 4. **Play rounds**:
    - Once the host sets the session to `active`, call `GET /sessions/{code}/current-question` to read the active prompt and choices (`correct_index` is hidden).
    - Submit one choice per round with `POST /sessions/{code}/answers` (`{ "choice_id": ... }`). A correct answer increments `correct_answers` and unlocks `movement_available: true`.
