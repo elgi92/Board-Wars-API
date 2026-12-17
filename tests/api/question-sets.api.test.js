@@ -106,5 +106,11 @@ describe('Question Sets, Uploads, and Questions API', () => {
       .delete(`/api/v1/question-sets/${createdSetId}`)
       .set('Authorization', hostAuth);
     expect(delSet.status).toBe(204);
+
+    const inUse = await request
+      .delete('/api/v1/question-sets/1')
+      .set('Authorization', hostAuth);
+    expect(inUse.status).toBe(409);
+    expect(inUse.body.error.code).toBe('QUESTION_SET_IN_USE');
   });
 });
