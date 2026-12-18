@@ -13,8 +13,9 @@ function findById(userId) {
   return User.findByPk(userId);
 }
 
-function findAll() {
-  return User.findAll({ order: [['user_id', 'ASC']] });
+function findAll({ role } = {}) {
+  const where = role ? { role } : undefined;
+  return User.findAll({ where, order: [['user_id', 'ASC']] });
 }
 
 function create(data) {

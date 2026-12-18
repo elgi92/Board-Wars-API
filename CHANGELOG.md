@@ -5,6 +5,7 @@ All notable changes to the **Board Wars API** project are documented here, newes
 ## [1.0.0] - 2026-12-03
 
 ### Added
+- **Admin Role Management & Expanded Test Coverage**: Added `ADMIN`-only `GET /users` and `PATCH /users/{id}/role` endpoints (`user.routes.js`, `user.controller.js`, `user.service.js`, `user.validator.js`), OpenAPI docs (`28` operations), and expanded Jest/Supertest coverage (`38` tests across `14` suites, `96.04%` line coverage).
 - **SE1 Portfolio & Documentation (Week 16)**: Generated database data dictionary and API reference, completed technical specification, user guide, SE2 handoff, development journey, and six as-built diagrams.
 - **OpenAPI 3 & Live Deployment (Week 15)**: Added `src/docs/openapi.yaml` (26 operations), `/api/v1/openapi.json`, Swagger UI at `/api/v1/docs/`, OpenAPI verification tests, and Render live deployment at `https://board-wars-api.onrender.com/api/v1`.
 - **Automated Tests & Security Hardening (Week 14)**: Configured `cors`, `helmet`, `<DB_NAME>_test` isolation, `DATABASE_URL` support, Render blueprint (`render.yaml`), `scripts/create-admin.js`, and 29 Jest/Supertest tests with 90.93% line coverage.

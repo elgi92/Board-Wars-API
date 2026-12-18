@@ -26,7 +26,7 @@ A player counts as having **completed** Board Wars once their pawn reaches the o
 
 ## Admins
 
-An `ADMIN` account can list, view, update, and delete any host's question sets and questions, upload covers, and run or close any game session. On a fresh deployment with no seed data, the first `ADMIN` is provisioned automatically at startup by `scripts/create-admin.js` using `ADMIN_SCHOOL_ID` (in `YYYY-NNNN` format) and `ADMIN_PASSWORD` (12–72 characters) configured in the Render dashboard environment variables. Account role-promotion routes (`PATCH /users/{id}/role`) are not yet included in this SE1 build.
+An `ADMIN` account can list, view, update, and delete any host's question sets and questions, upload covers, run or close any game session, and manage user roles. On a fresh deployment with no seed data, the first `ADMIN` is provisioned automatically at startup by `scripts/create-admin.js` using `ADMIN_SCHOOL_ID` (in `YYYY-NNNN` format) and `ADMIN_PASSWORD` (12–72 characters) configured in the Render dashboard environment variables. From there, an `ADMIN` can list accounts via `GET /users` (optionally filtered with `?school_id=` or `?role=`) and promote or change roles via `PATCH /users/{id}/role` (`{ "role": "HOST" }`).
 
 ## The Library Game Hub
 

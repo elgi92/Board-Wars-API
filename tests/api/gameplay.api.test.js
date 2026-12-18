@@ -166,6 +166,21 @@ describe('Sessions and Gameplay API', () => {
       .send({ status: 'finished' });
     expect(closeRes.status).toBe(200);
 
+    const sessionRes = await request.get(`/api/v1/sessions/${joinCode}`);
+    expect(sessionRes.status).toBe(200);
+    expect(sessionRes.body.status).toBe('finished');
+
+    const missingSession = await request.get('/api/v1/sessions/999999');
+    expect(missingSession.status).toBe(404);
+
+    const playersRes = await request.get(`/api/v1/sessions/${joinCode}/players?page=1&limit=10&sort=nickname&order=asc`);
+    expect(playersRes.status).toBe(200);
+    expect(playersRes.body.data).toHaveLength(3);
+    expect(playersRes.body.meta.total).toBe(3);
+
+    const badSortPlayers = await request.get(`/api/v1/sessions/${joinCode}/players?sort=password_hash`);
+    expect(badSortPlayers.status).toBe(400);
+
     const results = await request.get('/api/v1/results').set('X-Hub-Key', env.hubApiKey);
     expect(results.status).toBe(200);
     const game = results.body.results.find((g) => g.session_code === joinCode);

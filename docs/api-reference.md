@@ -19,6 +19,8 @@ Every error answers `{ "error": { "code": "...", "message": "..." } }`. "Login" 
 | POST | `/auth/register` | Register a new PLAYER account | nothing | 201, 400, 409 |
 | POST | `/auth/login` | Exchange school ID and password for a Bearer JWT | nothing | 200, 400, 401 |
 | GET | `/auth/me` | Get the currently authenticated user profile | login | 200, 401 |
+| GET | `/users` | List user accounts for role management (ADMIN only) | login | 200, 400, 401, 403 |
+| PATCH | `/users/{id}/role` | Promote or update a user account role (ADMIN only) | login | 200, 400, 401, 403, 404, 409 |
 
 ## Question Sets
 

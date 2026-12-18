@@ -13,6 +13,7 @@ router.use(require('./docs.routes'));
 router.use(currentUser);
 
 router.use('/auth', require('./auth.routes'));
+router.use('/users', require('./user.routes'));
 router.use('/results', require('./results.routes'));
 router.use('/question-sets', require('./question-set.routes'));
 router.use('/sessions', require('./session.routes'));

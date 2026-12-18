@@ -36,6 +36,25 @@ describe('Question Sets, Uploads, and Questions API', () => {
     expect(listed.body.data.length).toBeGreaterThanOrEqual(1);
     expect(listed.body.meta.page).toBe(1);
 
+    const readSet = await request
+      .get(`/api/v1/question-sets/${createdSetId}`)
+      .set('Authorization', hostAuth);
+    expect(readSet.status).toBe(200);
+    expect(readSet.body.question_set_id).toBe(createdSetId);
+
+    const patchedSet = await request
+      .patch(`/api/v1/question-sets/${createdSetId}`)
+      .set('Authorization', hostAuth)
+      .send({ description: 'Updated integration set description' });
+    expect(patchedSet.status).toBe(200);
+    expect(patchedSet.body.description).toBe('Updated integration set description');
+
+    const emptyPatchSet = await request
+      .patch(`/api/v1/question-sets/${createdSetId}`)
+      .set('Authorization', hostAuth)
+      .send({});
+    expect(emptyPatchSet.status).toBe(400);
+
     const badSort = await request
       .get('/api/v1/question-sets?sort=password_hash')
       .set('Authorization', hostAuth);
@@ -90,12 +109,19 @@ describe('Question Sets, Uploads, and Questions API', () => {
     expect(listQ.status).toBe(200);
     expect(listQ.body.data).toHaveLength(1);
 
+    const getQ = await request
+      .get(`/api/v1/question-sets/${createdSetId}/questions/${qId}`)
+      .set('Authorization', hostAuth);
+    expect(getQ.status).toBe(200);
+    expect(getQ.body.question_id).toBe(qId);
+
     const patched = await request
       .patch(`/api/v1/question-sets/${createdSetId}/questions/${qId}`)
       .set('Authorization', hostAuth)
-      .send({ time_limit_sec: 45 });
+      .send({ time_limit_sec: 45, choices: ['HTTP', 'HTTPS', 'FTP', 'DNS'] });
     expect(patched.status).toBe(200);
     expect(patched.body.time_limit_sec).toBe(45);
+    expect(patched.body.choices).toHaveLength(4);
 
     const delQ = await request
       .delete(`/api/v1/question-sets/${createdSetId}/questions/${qId}`)

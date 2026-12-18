@@ -17,7 +17,7 @@ tags:
   - name: Hub Contract
     description: Shared endpoints for the Library Game Hub
   - name: Accounts
-    description: Account registration, login, and profile retrieval
+    description: Account registration, login, profile retrieval, and admin role management
   - name: Question Sets
     description: Host-owned question bank sets and cover image uploads
   - name: Questions
@@ -372,7 +372,7 @@ paths:
                 name: Board Wars
                 team: Group 11(3-2)
                 developer: elgi92
-                description: Multiplayer quiz strategy game on a 15x15 board.
+                description: "**Board Wars** is a multiplayer quiz strategy game where players are randomly assigned to the Red or Blue Team, answer questions to earn one-tile movements, and strategically move and block opponents across a 15×15 board until one team gets all 15 players to the opposite side."
                 min_players: 1
                 max_players: 30
                 version: 1.0.0
@@ -494,6 +494,89 @@ paths:
                     $ref: "#/components/schemas/User"
         "401":
           $ref: "#/components/responses/Unauthorized"
+  /users:
+    get:
+      tags: [Accounts]
+      summary: List user accounts for role management (ADMIN only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: school_id
+          in: query
+          description: Filter by exact school ID (YYYY-NNNN)
+          schema:
+            type: string
+            pattern: "^[0-9]{4}-[0-9]{4}$"
+        - name: role
+          in: query
+          description: Filter by role
+          schema:
+            type: string
+            enum: [PLAYER, HOST, ADMIN]
+      responses:
+        "200":
+          description: Matching user accounts without password hashes
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  users:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/User"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /users/{id}/role:
+    patch:
+      tags: [Accounts]
+      summary: Promote or update a user account role (ADMIN only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: User ID
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role:
+                  type: string
+                  enum: [PLAYER, HOST, ADMIN]
+                  example: HOST
+      responses:
+        "200":
+          description: Updated user account
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: "#/components/schemas/User"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /question-sets:
     get:
       tags: [Question Sets]
